@@ -1,0 +1,15 @@
+# Versions used for the paper (Python 3.9.12, Windows 10, CPU only)
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.13.1
+xarray==0.20.1
+netCDF4==1.6.2
+dask
+scikit-learn==1.0.2
+torch==2.8.0          # CPU build: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+matplotlib==3.9.4
+pyyaml
+requests
+tqdm
+earthaccess           # only for scripts/01_download_grace.py
+pytest                # only for tests/

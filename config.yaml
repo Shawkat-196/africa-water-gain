@@ -1,0 +1,30 @@
+# Settings for all scripts. Change data_root to the folder that holds (or will hold) the data.
+# raw/, processed/ and inventory/ are created inside it.
+paths:
+  data_root: "D:/africa_water_gain_data"
+  raw: raw
+  processed: processed
+  inventory: inventory
+
+period:
+  start: "2002-04"
+  end: "2026-07"
+  grace_baseline: ["2004-01", "2009-12"]
+
+grace:
+  jpl_short_names: ["TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4", "TELLUS_GRAC-GRFO_MASCON_GRID_RL06.3_V4"]
+  products:
+    jpl: {pattern: "GRCTellus.JPL.*.nc", variable: lwe_thickness, units: cm}
+    csr: {pattern: "CSR_GRACE_GRACE-FO_RL06*_Mascons_all-corrections*.nc", variable: lwe_thickness, units: cm}
+
+precipitation:
+  cpc:
+    url_template: "https://downloads.psl.noaa.gov/Datasets/cpc_global_precip/precip.{year}.nc"
+    variable: precip
+    first_year: 2001
+    last_year: 2026
+  p99_climatology: [2003, 2020]
+  lat_chunk_rows: 20
+
+isimip:
+  api: "https://data.isimip.org/api/v1/files/"

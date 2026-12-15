@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Code for: An unexpected water gain in Africa masks land-water losses elsewhere"
+authors:
+  - family-names: "Ali"
+    given-names: "Shawkat"
+  # add co-authors here, in the order of the paper
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Shawkat-196/africa-water-gain"
+# doi: "10.5281/zenodo.XXXXXXX"   (add after the Zenodo release)
+preferred-citation:
+  type: article
+  title: "An unexpected water gain in Africa masks land-water losses elsewhere"
+  authors:
+    - family-names: "Ali"
+      given-names: "Shawkat"
+  journal: "[journal]"
+  year: 2026
