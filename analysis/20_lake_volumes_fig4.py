@@ -118,10 +118,24 @@ print(cmp_.round(1).to_string(index=False))
 
 # ---------- time series ----------
 allv = np.vstack([VOL[k] for k in VOL]); tot = np.where(np.isfinite(allv).all(0), allv.sum(0), np.nan)
-def smooth(s): return pd.Series(s).rolling(12, center=True, min_periods=6).mean().values
+moy = t.month.values
+def deseason(y):                              # remove the 2002-2013 seasonal cycle, as in Figure 1
+    y = np.asarray(y, dtype="float64").copy()
+    for mth in range(1, 13):
+        s = moy == mth; y[s] -= np.nanmean(y[s & early & np.isfinite(y)])
+    return y
 ga, gu = grace_series(afr), grace_series(afr & usable)
+# gap between the missions, found from the data exactly as in Figure 1: first to last month without GRACE in 2017-2018
+_nogr = ~np.isfinite(ga) | (np.abs(ga) == 0)
+_gap = np.where(_nogr & (tyr > 2017) & (tyr < 2019))[0]
+gap_span = (tyr[_gap[0]] - 1 / 24, tyr[_gap[-1]] + 1 / 24)
+def smooth(s):                                 # 12-month mean, GRACE and GRACE-FO separately (as in Figure 1)
+    z = np.full(len(s), np.nan)
+    for seg in (tyr < gap_span[0], tyr > gap_span[1]):
+        z[seg] = pd.Series(np.asarray(s)[seg]).rolling(12, center=True, min_periods=6).mean().values
+    return z
 ga, gu = ga - np.nanmean(ga[early]), gu - np.nanmean(gu[early])
-sa, st = smooth(ga), smooth(tot)
+sa, st = smooth(deseason(ga)), pd.Series(deseason(tot)).rolling(12, center=True, min_periods=6).mean().values
 def at(s, y0, y1): return np.nanmean(s[(tyr >= y0) & (tyr < y1)])
 print(f"\nGRACE all African land: 2021 mean {at(ga,2021,2022):.0f}, 2025 mean {at(ga,2025,2026):.0f} km3  "
       f"| lakes: 2021 mean {at(tot,2021,2022):.0f}, 2025 mean {at(tot,2025,2026):.0f} km3")
@@ -134,8 +148,8 @@ mpl.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "
     "ytick.major.size": 2.5, "legend.frameon": False, "pdf.fonttype": 42, "svg.fonttype": "none"})
 C_G, C_GU, C_NAT, C_RES = "#222222", "#9A9A9A", "#0072B2", "#E69F00"
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1.15, 1], "wspace": 0.62})
-a.axvspan(2017.5, 2018.45, color="#EFEFEF", lw=0)
-a.plot(tyr, sa, color=C_G, lw=1.5); a.plot(tyr, smooth(gu), color=C_GU, lw=1.1); a.plot(tyr, st, color=C_NAT, lw=1.5)
+a.axvspan(gap_span[0], gap_span[1], color="#EFEFEF", lw=0)
+a.plot(tyr, sa, color=C_G, lw=1.5); a.plot(tyr, smooth(deseason(gu)), color=C_GU, lw=1.1); a.plot(tyr, st, color=C_NAT, lw=1.5)
 a.axhline(0, color="#BBBBBB", lw=0.6); a.set_xlim(2002, 2027); a.set_xlabel("Year")
 a.set_ylabel("Storage relative to 2002\u20132013 (km\u00b3)")   # no mathtext: keeps the en dash
 a.legend([Line2D([], [], color=C_G, lw=1.5), Line2D([], [], color=C_GU, lw=1.1), Line2D([], [], color=C_NAT, lw=1.5)],
